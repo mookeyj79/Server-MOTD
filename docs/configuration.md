@@ -6,6 +6,9 @@ The config is a TOML file. Top-level keys, then an ordered `[[modules]]` array; 
 title = "media-box"   # banner text, default: the hostname
 box = "single"        # single | rounded | double | ascii (default single)
 
+[colors]              # optional, see Colors below
+ok = "#5f8f4e"
+
 [[modules]]
 kind = "uptime"
 ```
@@ -19,6 +22,24 @@ Every module entry accepts:
 | `enabled` | `false` skips the module (default `true`). |
 
 A key a module does not support is an error for that module only (shown as `UNAVAILABLE: invalid config: ...`); the others still render.
+
+## Colors
+
+By default the MOTD uses your terminal's own colors: values are green when OK, yellow for a warning and red when critical or unavailable, and titles are bold. A `[colors]` table sets any of its parts to a `#rrggbb` color instead, which needs a terminal with 24-bit color (most current ones, including Windows Terminal). A part you leave out keeps its default.
+
+| Key | Part | Default |
+| --- | --- | --- |
+| `border` | The box lines | uncolored |
+| `title` | The banner (bold) | bold |
+| `heading` | Each module's title (bold) | bold |
+| `label` | Row labels (`Uptime`, `Queue`) | uncolored |
+| `info` | Values with no status | uncolored |
+| `ok` | OK values | green |
+| `warn` | Values at or above `warn` | yellow |
+| `crit` | Values at or above `crit` | red |
+| `unavailable` | `UNAVAILABLE: ...` rows | red |
+
+`--color never`, or output that is not a terminal, prints no color at all. An unknown key or a value that is not `#rrggbb` is skipped with a warning, and `check` fails on it.
 
 ## System modules
 

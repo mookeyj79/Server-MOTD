@@ -2,25 +2,46 @@
 
 Maps Status to colour; the schema has no layout. Two columns at TWO_COLUMN_MIN
 columns wide or more, one below. A row is abbreviated only if it won't fit.
+Colours are the terminal's own ANSI colours unless the config's `[colors]`
+table gives a `#rrggbb` for a part (COLOR_KEYS).
 """
 
 from __future__ import annotations
 
 import importlib
-from collections.abc import Sequence
+import re
+from collections.abc import Mapping, Sequence
 from typing import NamedTuple
 
-from server_motd.model import Result, Status
+from server_motd.model import Result
 
 TWO_COLUMN_MIN = 70
 
-_COLOUR = {
-    Status.INFO: "",
-    Status.OK: "32",
-    Status.WARN: "33",
-    Status.CRIT: "31",
-    Status.UNAVAILABLE: "31",
+# SGR codes per part when `[colors]` sets nothing for it. "" is uncoloured.
+_DEFAULT_SGR = {
+    "border": "",
+    "title": "1",  # the banner
+    "heading": "1",  # each module's title
+    "label": "",
+    "info": "",
+    "ok": "32",
+    "warn": "33",
+    "crit": "31",
+    "unavailable": "31",
 }
+COLOR_KEYS = tuple(_DEFAULT_SGR)
+_BOLD_KEYS = {"title", "heading"}
+HEX_COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+
+def _sgr(colors: Mapping[str, str]) -> dict[str, str]:
+    """SGR code per part: the default, or 24-bit for a `#rrggbb` override."""
+    codes = dict(_DEFAULT_SGR)
+    for key, value in colors.items():
+        r, g, b = (int(value[i : i + 2], 16) for i in (1, 3, 5))
+        bold = "1;" if key in _BOLD_KEYS else ""
+        codes[key] = f"{bold}38;2;{r};{g};{b}"
+    return codes
 
 
 class BoxStyle(NamedTuple):
@@ -53,29 +74,36 @@ class _Line(NamedTuple):
 _BLANK = _Line("", 0)
 
 
-def _paint(text: str, status: Status, color: bool) -> str:
-    code = _COLOUR[status]
-    return f"\x1b[{code}m{text}\x1b[0m" if color and code else text
+class _Paint:
+    """Wraps text in a part's SGR code; does nothing when colour is off."""
 
+    def __init__(self, color: bool, colors: Mapping[str, str]) -> None:
+        self.codes = _sgr(colors) if color else {}
 
-def _bold(text: str, color: bool) -> str:
-    return f"\x1b[1m{text}\x1b[0m" if color else text
+    def __call__(self, part: str, text: str) -> str:
+        code = self.codes.get(part, "")
+        return f"\x1b[{code}m{text}\x1b[0m" if code and text else text
 
 
 def _fit(text: str, width: int) -> str:
     return text if len(text) <= width else text[: max(width - 1, 0)] + "…"
 
 
-def _block(result: Result, width: int, color: bool) -> list[_Line]:
+def _block(result: Result, width: int, paint: _Paint) -> list[_Line]:
     title = _fit(result.title, width)
-    lines = [_Line(_bold(title, color), len(title))]
+    lines = [_Line(paint("heading", title), len(title))]
     label_w = max((len(r.label) for r in result.rows), default=0)
     for row in result.rows:
         prefix = f"{row.label:<{label_w}}  "
         if len(prefix) >= width:
             prefix = _fit(prefix.rstrip(), width - 1) + " "
         value = _fit(row.value, width - len(prefix))
-        text = prefix + _paint(value, row.status, color)
+        label = prefix.rstrip()
+        text = (
+            paint("label", label)
+            + prefix[len(label) :]
+            + paint(row.status.value, value)
+        )
         lines.append(_Line(text, len(prefix + value)))
     return lines
 
@@ -119,17 +147,20 @@ def _figlet(title: str, inner: int) -> list[str]:
     return lines
 
 
-def _banner(title: str, inner: int, color: bool) -> list[_Line]:
+def _banner(title: str, inner: int, paint: _Paint) -> list[_Line]:
     art = _figlet(title, inner)
     if not art:
         art = [_fit(title, inner)]
-    return [_Line(_bold(s, color), len(s)) for s in art]
+    return [_Line(paint("title", s), len(s)) for s in art]
 
 
-def _row(style: BoxStyle, cells: Sequence[_Line], widths: Sequence[int]) -> str:
-    out = style.v
+def _row(
+    style: BoxStyle, cells: Sequence[_Line], widths: Sequence[int], paint: _Paint
+) -> str:
+    v = paint("border", style.v)
+    out = v
     for cell, w in zip(cells, widths, strict=True):
-        out += f" {cell.text}{' ' * (w - cell.width)} {style.v}"
+        out += f" {cell.text}{' ' * (w - cell.width)} {v}"
     return out
 
 
@@ -139,8 +170,11 @@ def render(
     color: bool,
     title: str = "",
     box: str = "single",
+    colors: Mapping[str, str] | None = None,
 ) -> str:
+    """`colors` maps COLOR_KEYS to `#rrggbb`, already validated."""
     style = BOX_STYLES[box]
+    paint = _Paint(color, colors or {})
     width = max(width, 20)
     inner = width - 4
     if width >= TWO_COLUMN_MIN:
@@ -151,17 +185,18 @@ def render(
 
     def border(lc: str, mid: str, rc: str, tee: str) -> str:
         if len(widths) == 1:
-            return lc + mid * (width - 2) + rc
-        return lc + mid * (widths[0] + 2) + tee + mid * (widths[1] + 2) + rc
+            return paint("border", lc + mid * (width - 2) + rc)
+        line = lc + mid * (widths[0] + 2) + tee + mid * (widths[1] + 2) + rc
+        return paint("border", line)
 
-    lines = [style.tl + style.h * (width - 2) + style.tr]
-    lines += [_row(style, [b], [inner]) for b in _banner(title, inner, color)]
+    lines = [paint("border", style.tl + style.h * (width - 2) + style.tr)]
+    lines += [_row(style, [b], [inner], paint) for b in _banner(title, inner, paint)]
     lines.append(border(style.lt, style.h, style.rt, style.tt))
 
-    blocks = [_block(r, min(widths), color) for r in results]
+    blocks = [_block(r, min(widths), paint) for r in results]
     cols = _split(blocks) if len(widths) == 2 else [_stack(blocks)]
     for i in range(max(len(c) for c in cols)):
         cells = [c[i] if i < len(c) else _BLANK for c in cols]
-        lines.append(_row(style, cells, widths))
+        lines.append(_row(style, cells, widths, paint))
     lines.append(border(style.bl, style.h, style.br, style.bt))
     return "\n".join(lines) + "\n"

@@ -81,7 +81,9 @@ def _render(args: argparse.Namespace) -> int:
     color = args.color == "always" or (args.color == "auto" and sys.stdout.isatty())
     if color and not terminal.enable_vt() and args.color == "auto":
         color = False  # console cannot render escape codes: plain text
-    sys.stdout.write(render.render(rep.results, width, color, rep.title, rep.box))
+    sys.stdout.write(
+        render.render(rep.results, width, color, rep.title, rep.box, rep.colors)
+    )
     if args.verbose:
         _print_tracebacks(rep)
     return 0

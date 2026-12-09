@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- New optional `[colors]` table: set the box lines, banner, module titles, labels and each status to a `#rrggbb` color (24-bit). Without it the output is unchanged and follows the terminal's own colors. See "Colors" in `docs/configuration.md`.
 - The Ansible role installs `update-notifier-common` on Ubuntu, so the `updates` module has its data. Debian does not package it, so the `updates` module is for Ubuntu.
 
 ## [0.1.2]

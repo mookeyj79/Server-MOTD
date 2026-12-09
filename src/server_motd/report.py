@@ -22,7 +22,7 @@ from server_motd.deadline import Budget
 from server_motd.failure import Failure, FailureKind, classify
 from server_motd.model import Module, Result, Row, Status
 from server_motd.modules import REGISTRY
-from server_motd.render import BOX_STYLES
+from server_motd.render import BOX_STYLES, COLOR_KEYS, HEX_COLOR
 
 
 @dataclass(frozen=True)
@@ -46,6 +46,7 @@ class Report:
     box: str  # a key of render.BOX_STYLES
     outcomes: list[Outcome]
     warnings: list[str] = field(default_factory=list)  # settings problems
+    colors: dict[str, str] = field(default_factory=dict)  # valid `[colors]` only
 
     @property
     def results(self) -> list[Result]:
@@ -77,6 +78,7 @@ def collect(
         warnings.append(f"unknown box style '{box}', using single")
         box = "single"
     title = loaded.settings.title or socket.gethostname()
+    colors = _colors(loaded.settings.colors, warnings)
 
     slots: list[Outcome | tuple[str, Module]] = []
     for entry in loaded.entries:
@@ -95,7 +97,20 @@ def collect(
         ]
     else:
         outcomes = [s if isinstance(s, Outcome) else Outcome(s[0], None) for s in slots]
-    return Report(title, box, outcomes, warnings)
+    return Report(title, box, outcomes, warnings, colors)
+
+
+def _colors(raw: dict[str, object], warnings: list[str]) -> dict[str, str]:
+    """Keep the valid `[colors]` entries; warn about the rest (default kept)."""
+    colors: dict[str, str] = {}
+    for key, value in raw.items():
+        if key not in COLOR_KEYS:
+            warnings.append(f"unknown color '{key}', ignored")
+        elif not isinstance(value, str) or not HEX_COLOR.match(value):
+            warnings.append(f"color '{key}' must be \"#rrggbb\", using the default")
+        else:
+            colors[key] = value
+    return colors
 
 
 def _fetch_all(modules: list[Module], budget: Budget) -> list[deadline.Settled]:
