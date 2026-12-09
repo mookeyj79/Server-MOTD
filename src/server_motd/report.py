@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import dataclasses
 import socket
+import tomllib
 import traceback as tb
 from dataclasses import dataclass, field
 from functools import partial
@@ -63,13 +64,19 @@ def unavailable(title: str, failure: Failure) -> Result:
 
 
 def collect(
-    path: Path | None, *, probe: bool = True, budget: Budget | None = None
+    path: Path | None,
+    *,
+    probe: bool = True,
+    budget: Budget | None = None,
+    colors_file: Path | None = None,
 ) -> Report:
     """Build the Report for the config at `path` (or the discovered one).
 
     File-level config problems raise ConfigError. Everything about a single
     Instance, including its config errors, lands in its Outcome. `budget`
-    defaults to `deadline.DEFAULT_BUDGET`.
+    defaults to `deadline.DEFAULT_BUDGET`. `colors_file` is a TOML file whose
+    `[colors]` table overrides the config's, key by key; a problem with it is
+    a settings warning, never an error.
     """
     loaded = config.load(path)
     warnings: list[str] = []
@@ -78,7 +85,10 @@ def collect(
         warnings.append(f"unknown box style '{box}', using single")
         box = "single"
     title = loaded.settings.title or socket.gethostname()
-    colors = _colors(loaded.settings.colors, warnings)
+    raw_colors = dict(loaded.settings.colors)
+    if colors_file is not None:
+        raw_colors.update(_read_colors_file(colors_file, warnings))
+    colors = _colors(raw_colors, warnings)
 
     slots: list[Outcome | tuple[str, Module]] = []
     for entry in loaded.entries:
@@ -98,6 +108,22 @@ def collect(
     else:
         outcomes = [s if isinstance(s, Outcome) else Outcome(s[0], None) for s in slots]
     return Report(title, box, outcomes, warnings, colors)
+
+
+def _read_colors_file(path: Path, warnings: list[str]) -> dict[str, object]:
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        warnings.append(f"cannot read colors file {path}: {exc.strerror}")
+        return {}
+    except tomllib.TOMLDecodeError as exc:
+        warnings.append(f"colors file {path}: {exc}")
+        return {}
+    table = data.get("colors", {})
+    if not isinstance(table, dict):
+        warnings.append(f"colors file {path}: 'colors' must be a table")
+        return {}
+    return table
 
 
 def _colors(raw: dict[str, object], warnings: list[str]) -> dict[str, str]:

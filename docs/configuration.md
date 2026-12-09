@@ -39,6 +39,8 @@ By default the MOTD uses your terminal's own colors: values are green when OK, y
 | `crit` | Values at or above `crit` | red |
 | `unavailable` | `UNAVAILABLE: ...` rows | red |
 
+`--colors <file>` reads a `[colors]` table from another TOML file, laid over the config's own key by key, so a theme can set colors without editing `config.toml`. A file that is missing or invalid is a warning, and the config's colors are used.
+
 `--color never`, or output that is not a terminal, prints no color at all. An unknown key or a value that is not `#rrggbb` is skipped with a warning, and `check` fails on it.
 
 ## System modules
@@ -94,7 +96,7 @@ api_key = "${SONARR_4K_API_KEY}"
 ## Command line
 
 ```text
-server-motd [--config FILE] [--width N] [--color auto|always|never] [--verbose]
+server-motd [--config FILE] [--width N] [--color auto|always|never] [--colors FILE] [--verbose]
 server-motd check [--config FILE] [--verbose] [--no-probe]
 server-motd install-profile | uninstall-profile
 ```

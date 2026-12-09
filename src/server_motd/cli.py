@@ -17,12 +17,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--config", type=Path, help="config file (overrides discovery)")
     p.add_argument("--width", type=int, help="output width in columns")
     p.add_argument("--color", choices=["auto", "always", "never"], default="auto")
+    p.add_argument(
+        "--colors",
+        type=Path,
+        help="TOML file whose [colors] table overrides the config's (for themes)",
+    )
     p.add_argument("--verbose", action="store_true", help="show exception detail")
     sub = p.add_subparsers(dest="command")  # no subcommand = render
     check = sub.add_parser("check", help="validate the config and probe every module")
     # SUPPRESS keeps values given before the subcommand from being overwritten.
     check.add_argument("--config", type=Path, default=argparse.SUPPRESS)
     check.add_argument("--verbose", action="store_true", default=argparse.SUPPRESS)
+    check.add_argument("--colors", type=Path, default=argparse.SUPPRESS)
     check.add_argument(
         "--no-probe",
         action="store_true",
@@ -54,7 +60,9 @@ def _print_tracebacks(rep: report.Report) -> None:
 
 def _check(args: argparse.Namespace) -> int:
     try:
-        rep = report.collect(args.config, probe=not args.no_probe)
+        rep = report.collect(
+            args.config, probe=not args.no_probe, colors_file=args.colors
+        )
     except ConfigError as exc:
         print(f"server-motd: {exc}", file=sys.stderr)
         return 1
@@ -71,7 +79,7 @@ def _check(args: argparse.Namespace) -> int:
 
 def _render(args: argparse.Namespace) -> int:
     try:
-        rep = report.collect(args.config)
+        rep = report.collect(args.config, colors_file=args.colors)
     except ConfigError as exc:
         print(f"server-motd: {exc}", file=sys.stderr)
         return 0
