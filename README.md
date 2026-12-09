@@ -59,7 +59,7 @@ The second command prints a box titled `my-server` with your uptime and memory u
 - Service modules: `tautulli`, `qbittorrent`, `sabnzbd`, `rtorrent`, `sonarr`, `radarr`, `lidarr`
 - Several named instances of any service (for example two Sonarrs)
 - TOML config with `${ENV_VAR}` and `*_file` secrets
-- Built-in ANSI renderer: two-column boxed layout on wide terminals, box styles `single`, `double`, `rounded` and `ascii`, optional figlet banner (`pipx install "server-motd[figlet]"`)
+- Built-in ANSI renderer: two-column boxed layout on wide terminals, box styles `single`, `double`, `rounded` and `ascii`, optional figlet banner (`pipx install "server-motd[figlet]"`), and an optional `[colors]` table for 24-bit colors per part
 
 ## Requirements
 

@@ -106,10 +106,11 @@ def default_config_paths() -> list[Path]:
 
 @dataclass
 class Settings:
-    """Top-level (non-module) config keys: `title` and `box`."""
+    """Top-level (non-module) config keys: `title`, `box` and `[colors]`."""
 
     title: str | None = None
     box: str = "single"
+    colors: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -130,10 +131,13 @@ def load(path: Path | None) -> Config:
         raise ConfigError("'title' must be a string")
     if not isinstance(box, str):
         raise ConfigError("'box' must be a string")
+    colors = data.get("colors", {})
+    if not isinstance(colors, dict):
+        raise ConfigError("'colors' must be a table")
     entries = data.get("modules", [])
     if not isinstance(entries, list):
         raise ConfigError("'modules' must be an array of tables")
-    return Config(Settings(title, box), [_parse_entry(e) for e in entries])
+    return Config(Settings(title, box, colors), [_parse_entry(e) for e in entries])
 
 
 def _read(path: Path | None) -> dict[str, Any]:

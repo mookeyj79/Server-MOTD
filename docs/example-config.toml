@@ -7,6 +7,11 @@
 title = "media-box" # banner text; defaults to the hostname
 box = "single"      # single | double | rounded | ascii
 
+# Optional 24-bit colors per part (border, title, heading, label, info, ok,
+# warn, crit, unavailable); see "Colors" in docs/configuration.md.
+# [colors]
+# border = "#7a6f62"
+
 # --- System modules (warn/crit are optional thresholds) ---------------------
 
 [[modules]]

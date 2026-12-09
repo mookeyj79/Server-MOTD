@@ -37,6 +37,7 @@ def test_filter_roundtrips_modules_and_top_level_keys() -> None:
     cfg = {
         "title": 'My "box" ☃ \U0001f600',
         "box": "double",
+        "colors": {"border": "#010203", "ok": "#0d0e0f"},
         "modules": [
             {"kind": "load", "warn": 2.5, "crit": 4},
             {"kind": "radarr", "name": "main", "api_key": "a\b\nc", "enabled": False},
