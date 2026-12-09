@@ -1,6 +1,6 @@
 # Migrating from v1
 
-v1 (Cloudbox-MOTD era bash fragments plus a Python helper, `config.json`) is not compatible with the rewrite: there is no `/opt/motd`, no `update-motd.d` fragment names to keep and no `config.json`. The old code is preserved in the git tag `legacy-v1` of the repository (`git checkout legacy-v1`).
+v1 (Cloudbox-MOTD era bash fragments plus a Python helper, `config.json`) is not compatible with the rewrite: there is no `/opt/motd`, no `update-motd.d` fragment names to keep and no `config.json`. The old code is not published.
 
 There is no automatic converter. To migrate: remove the old install, then install via the [Ansible role](install-debian.md) and translate your settings with the table below. v1's `install.sh` wiped `/etc/update-motd.d`; the new role leaves other fragments in place, so restore any you still want.
 
