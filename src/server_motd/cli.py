@@ -20,7 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--colors",
         type=Path,
-        help="TOML file whose [colors] table overrides the config's (for themes)",
+        help="TOML file whose [colors] table overrides the config's",
     )
     p.add_argument("--verbose", action="store_true", help="show exception detail")
     sub = p.add_subparsers(dest="command")  # no subcommand = render

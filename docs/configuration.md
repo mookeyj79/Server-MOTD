@@ -25,7 +25,7 @@ A key a module does not support is an error for that module only (shown as `UNAV
 
 ## Colors
 
-By default the MOTD uses your terminal's own colors: values are green when OK, yellow for a warning and red when critical or unavailable, and titles are bold. A `[colors]` table sets any of its parts to a `#rrggbb` color instead, which needs a terminal with 24-bit color (most current ones, including Windows Terminal). A part you leave out keeps its default.
+By default the MOTD uses your terminal's own colors: values are green when OK, yellow for a warning and red when critical or unavailable, and titles are bold. A `[colors]` table sets any of its parts to a `#rrggbb` color instead, so the banner can match your terminal's color theme or any colors you like, which needs a terminal with 24-bit color (most current ones, including Windows Terminal). A part you leave out keeps its default.
 
 | Key | Part | Default |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ By default the MOTD uses your terminal's own colors: values are green when OK, y
 | `crit` | Values at or above `crit` | red |
 | `unavailable` | `UNAVAILABLE: ...` rows | red |
 
-`--colors <file>` reads a `[colors]` table from another TOML file, laid over the config's own key by key, so a theme can set colors without editing `config.toml`. A file that is missing or invalid is a warning, and the config's colors are used.
+`--colors <file>` reads a `[colors]` table from another TOML file, laid over the config's own key by key. That keeps a color set in a file of its own, one you wrote or one that came with a color theme, so you can switch sets without editing `config.toml`. A file that is missing or invalid is a warning, and the config's colors are used.
 
 `--color never`, or output that is not a terminal, prints no color at all. An unknown key or a value that is not `#rrggbb` is skipped with a warning, and `check` fails on it.
 
