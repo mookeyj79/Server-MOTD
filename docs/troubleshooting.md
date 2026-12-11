@@ -43,4 +43,4 @@ server-motd --verbose
 
 ## Known limitation
 
-The Tautulli `Bandwidth` row assumes the value Tautulli reports is in kilobits per second (as Plex reports it). Tautulli does not document the unit and this has not been verified against a live instance, so treat the figure as approximate until confirmed. See [the research notes](research/tautulli-api.md).
+The Tautulli `Bandwidth` row reads the value Tautulli reports as kilobits per second, the unit Plex uses. Tautulli does not document the unit and it has not been checked against a live server, so treat the figure as approximate.
