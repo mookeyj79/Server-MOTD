@@ -59,7 +59,7 @@ The second command prints a box titled `my-server` with your uptime and memory u
 - Service modules: `tautulli`, `qbittorrent`, `sabnzbd`, `rtorrent`, `sonarr`, `radarr`, `lidarr`
 - Several named instances of any service (for example two Sonarrs)
 - TOML config with `${ENV_VAR}` and `*_file` secrets
-- Built-in ANSI renderer: two-column boxed layout on wide terminals, box styles `single`, `double`, `rounded` and `ascii`, optional figlet banner (`pipx install "server-motd[figlet]"`), and an optional `[colors]` table for 24-bit colors per part
+- Built-in ANSI renderer: two-column boxed layout on wide terminals, box styles `single`, `double`, `rounded` and `ascii`, optional figlet banner (`pipx install "server-motd[figlet]"`), and your own 24-bit colors (see [Colors](#colors))
 
 ## Requirements
 
@@ -76,9 +76,27 @@ server-motd --config config.toml check   # validate and probe
 server-motd --config config.toml         # render once
 ```
 
-Without `--config`, it reads `/etc/server-motd/config.toml` on Linux, or `%APPDATA%\server-motd\config.toml` then `%ProgramData%\server-motd\config.toml` on Windows. `server-motd check --no-probe` validates the config without contacting any service. Other flags: `--width <cols>`, `--color auto|always|never`, `--verbose`.
+Without `--config`, it reads `/etc/server-motd/config.toml` on Linux, or `%APPDATA%\server-motd\config.toml` then `%ProgramData%\server-motd\config.toml` on Windows. `server-motd check --no-probe` validates the config without contacting any service. Other flags: `--width <cols>`, `--color auto|always|never`, `--colors <file>`, `--verbose`.
 
 The [example config](docs/example-config.toml) covers every module kind; the [configuration reference](docs/configuration.md) lists each option and [secrets](docs/secrets.md) covers API keys and passwords.
+
+## Colors
+
+By default the box uses your terminal's own colors: green for OK, yellow for a warning, red for critical or unavailable. An optional `[colors]` table sets any part to a `#rrggbb` color instead, your own set or a color theme's, on any terminal with 24-bit color. Parts you leave out keep their default.
+
+```toml
+[colors]
+border = "#7a6a5a"
+ok = "#5f8f4e"
+```
+
+Put the table in `config.toml`, or keep a color set in a file of its own and lay it over the config's colors with `--colors <file>`:
+
+```bash
+server-motd --config config.toml --colors colors.toml
+```
+
+The keys are `border`, `title`, `heading`, `label`, `info`, `ok`, `warn`, `crit` and `unavailable`; see [Colors](docs/configuration.md#colors) in the configuration reference. Colors are not in a release yet: they are listed under [Unreleased](CHANGELOG.md#unreleased) and ship in the next version.
 
 ## Run it at login
 
@@ -131,7 +149,7 @@ pytest
 python -m build
 ```
 
-CI ([ci.yml](.github/workflows/ci.yml)) runs these on Linux and Windows across Python 3.11 to 3.14, plus `ansible-lint`, `actionlint`, and end-to-end runs of the Ansible role and MOTD hook. The README sample above is checked against real output by `tests/test_docs.py`; refresh it with `UPDATE_GOLDEN=1 pytest tests/test_docs.py`. Releases are tag-driven and publish to PyPI, see [docs/releasing.md](docs/releasing.md) and [CHANGELOG.md](CHANGELOG.md).
+CI ([ci.yml](.github/workflows/ci.yml)) runs these on Linux (Python 3.11 to 3.14) and Windows (3.11 and 3.14), plus `ansible-lint`, `actionlint`, and end-to-end runs of the Ansible role and MOTD hook. The README sample above is checked against real output by `tests/test_docs.py`; refresh it with `UPDATE_GOLDEN=1 pytest tests/test_docs.py`. Releases are tag-driven and publish to PyPI, see [docs/releasing.md](docs/releasing.md) and [CHANGELOG.md](CHANGELOG.md).
 
 Bugs and ideas go in [GitHub Issues](https://github.com/mookeyj79/Server-MOTD/issues); pull requests should pass CI.
 

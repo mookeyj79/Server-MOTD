@@ -55,5 +55,5 @@ PR as usual; wait for them before merging.
 CI's `role from lockfile` job applies the role the way real hosts get it: from
 the pinned release on PyPI, not a fresh wheel. It goes red when the role on
 `master` needs something the pinned release lacks (for example, a new `check`
-flag in the config `validate:`). That is a real break for anyone running the
-role, so the fix is a release and its lockfile PR, not a change to the job.
+flag in the config `validate:`). Fix it by cutting a release and merging its
+lockfile PR, not by changing the job.
