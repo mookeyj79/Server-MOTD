@@ -4,7 +4,7 @@ The config is a TOML file. Top-level keys, then an ordered `[[modules]]` array; 
 
 ```toml
 title = "media-box"   # banner text, default: the hostname
-box = "single"        # single | rounded | double | ascii (default single)
+box = "single"        # single | double | rounded | heavy | ascii (default single)
 
 [colors]              # optional, see Colors below
 ok = "#5f8f4e"
@@ -25,7 +25,7 @@ A key a module does not support is an error for that module only (shown as `UNAV
 
 ## Colors
 
-By default the MOTD uses your terminal's own colors: values are green when OK, yellow for a warning and red when critical or unavailable, and titles are bold. A `[colors]` table sets any of its parts to a `#rrggbb` color instead, so the banner can match your terminal's color theme or any colors you like, which needs a terminal with 24-bit color (most current ones, including Windows Terminal). A part you leave out keeps its default.
+By default the MOTD uses your terminal's own colors: values are green when OK, yellow for a warning and red when critical or unavailable, and titles are bold. A `[colors]` table sets any of its parts to a `#rrggbb` color instead, so the banner can match your terminal's color theme or any colors you like, which needs a terminal with 24-bit color (most current ones, including Windows Terminal). A part you leave out keeps its default. Version 0.1.2 and older ignore this table and have no `--colors` option.
 
 | Key | Part | Default |
 | --- | --- | --- |
@@ -52,10 +52,10 @@ By default the MOTD uses your terminal's own colors: values are green when OK, y
 | `ips` | Address per network interface (loopback and link-local skipped) | none |
 | `uptime` | Time since boot | none |
 | `load` | 1/5/15 minute load average (Linux only) | `warn`, `crit` on the 1-minute load per core |
-| `cpu` | CPU utilisation percent (use this on Windows) | `warn`, `crit` on percent |
+| `cpu` | CPU use in percent (use this on Windows) | `warn`, `crit` on percent |
 | `memory` | RAM and swap usage | `warn`, `crit` on RAM percent |
 | `disks` | Usage per mounted filesystem | `warn`, `crit` on percent used |
-| `logins` | Logged-in sessions | `warn`, `crit` on the session count (colours every session row) |
+| `logins` | Logged-in sessions | `warn`, `crit` on the session count (colors every session row) |
 | `processes` | Process count | `warn`, `crit` on the count |
 | `updates` | Pending updates and reboot-required (Ubuntu: reads files from `update-notifier-common`) | `updates_file` (default `/var/lib/update-notifier/updates-available`), `reboot_file` (default `/var/run/reboot-required`) |
 
@@ -67,7 +67,7 @@ Secrets (`api_key`, `password`) accept `${ENV_VAR}` or a `*_file` variant; see [
 
 | Kind | Options | Shows |
 | --- | --- | --- |
-| `tautulli` | `url`, `api_key` (required) | Plex status, stream counts by decision, bandwidth |
+| `tautulli` (2.18 or newer) | `url`, `api_key` (required) | Plex status, stream counts by decision, bandwidth |
 | `qbittorrent` | `url` (required); `username`, `password` (optional) | Rates and torrent counts by state |
 | `sabnzbd` | `url`, `api_key` (required) | Speed, queue and remaining size, lifetime total |
 | `rtorrent` | `scgi` (required): `host:port` or `unix:/path/to/socket` (no unix sockets on Windows) | Rates and torrent counts by state |
@@ -97,6 +97,6 @@ api_key = "${SONARR_4K_API_KEY}"
 
 ```text
 server-motd [--config FILE] [--width N] [--color auto|always|never] [--colors FILE] [--verbose]
-server-motd check [--config FILE] [--verbose] [--no-probe]
+server-motd check [--config FILE] [--colors FILE] [--verbose] [--no-probe]
 server-motd install-profile | uninstall-profile
 ```

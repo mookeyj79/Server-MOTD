@@ -59,7 +59,7 @@ The second command prints a box titled `my-server` with your uptime and memory u
 - Service modules: `tautulli`, `qbittorrent`, `sabnzbd`, `rtorrent`, `sonarr`, `radarr`, `lidarr`
 - Several named instances of any service (for example two Sonarrs)
 - TOML config with `${ENV_VAR}` and `*_file` secrets
-- Built-in ANSI renderer: two-column boxed layout on wide terminals, box styles `single`, `double`, `rounded` and `ascii`, optional figlet banner (`pipx install "server-motd[figlet]"`), and your own 24-bit colors (see [Colors](#colors))
+- Built-in ANSI renderer: two-column boxed layout on wide terminals, box styles `single`, `double`, `rounded`, `heavy` and `ascii`, optional figlet banner (`pipx install "server-motd[figlet]"`), and your own 24-bit colors (see [Colors](#colors))
 
 ## Requirements
 
@@ -112,7 +112,7 @@ flowchart LR
 
 A module that fails shows its reason in place, and the login run always exits 0, so a broken service never blocks a login.
 
-**Debian/Ubuntu:** the bundled Ansible role, `ansible/roles/server_motd`, sets up a service user, a virtualenv, `/etc/server-motd/config.toml` and an `update-motd.d` hook. Write a playbook that applies the role with your `server_motd_config`, then run:
+**Debian/Ubuntu:** the Ansible role in this repository, `ansible/roles/server_motd`, sets up a service user, a virtualenv, `/etc/server-motd/config.toml` and an `update-motd.d` hook. Clone the repository, write a playbook that applies the role with your `server_motd_config`, then run this from the clone:
 
 ```bash
 ANSIBLE_ROLES_PATH=ansible/roles ansible-playbook -i <host>, <playbook>.yml
@@ -137,7 +137,6 @@ Full guide: [docs/install-windows.md](docs/install-windows.md).
 - [Secrets](docs/secrets.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Migrating from v1](docs/migrating-from-v1.md)
-- [Releasing](docs/releasing.md), [glossary](GLOSSARY.md), [decisions](docs/adr/), [research notes](docs/research/)
 
 ## Development
 

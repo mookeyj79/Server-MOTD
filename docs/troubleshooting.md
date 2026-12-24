@@ -37,8 +37,8 @@ server-motd --verbose
 
 ## Layout
 
-- Output width follows the terminal; force it with `--width 100`. The Debian login hook always renders at 80 columns with colour on (`--width 80 --color always`).
-- `--color never` gives plain text; `--color always` forces colour. The default turns colour on only for a terminal.
+- Output width follows the terminal; force it with `--width 100`. The Debian login hook always renders at 80 columns with color on (`--width 80 --color always`).
+- `--color never` gives plain text; `--color always` forces color. The default turns color on only for a terminal.
 - A figlet banner needs `pip install "server-motd[figlet]"` and is skipped when the art does not fit.
 
 ## Known limitation
