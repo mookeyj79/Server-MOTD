@@ -5,7 +5,7 @@
 # Secrets use ${ENV_VAR}; use api_key_file / password_file for a file instead.
 
 title = "media-box" # banner text; defaults to the hostname
-box = "single"      # single | double | rounded | ascii
+box = "single"      # single | double | rounded | heavy | ascii
 
 # Optional 24-bit colors per part (border, title, heading, label, info, ok,
 # warn, crit, unavailable); see "Colors" in docs/configuration.md.

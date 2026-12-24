@@ -36,4 +36,4 @@ fork as an independent project. Nothing is compatible with v1 (`config.json`,
 - Windows: a guarded block in the current user's PowerShell 7 and 5.1 profiles, with a per-user `%APPDATA%` config and a read-only `%ProgramData%` fallback.
 - Documentation: README with a golden-tested sample output, a tested example config covering every module kind, install guides for Debian and Windows, and pages on configuration, secrets, troubleshooting, releasing and migrating from v1.
 - Tautulli's bandwidth unit (assumed kbps) is not yet verified against a real server.
-- The legacy v1 bash/Python code is removed; it is kept in the `legacy-v1` git tag.
+- The legacy v1 bash/Python code is removed.

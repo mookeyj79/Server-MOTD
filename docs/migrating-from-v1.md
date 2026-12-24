@@ -10,7 +10,7 @@ There is no automatic converter. To migrate: remove the old install, then instal
 | --- | --- |
 | `motd.banner_title` | `title` |
 | `motd.banner_type` (`shell`) | none; the renderer draws a box. Figlet is optional (`server-motd[figlet]`). |
-| `motd.text_color`, `motd.title_color` | dropped; colours come from each row's status. Use `box` for border style. |
+| `motd.text_color`, `motd.title_color` | no direct equivalent; an optional [`[colors]`](configuration.md#colors) table sets colors, and `box` sets the border style. |
 | `motd.show.plexpy` | a `[[modules]]` entry with `kind = "tautulli"`; remove it to hide it, or set `enabled = false` |
 | `motd.show.rtorrent` | `kind = "rtorrent"` entry |
 | `motd.show.qbittorrent` | `kind = "qbittorrent"` entry |

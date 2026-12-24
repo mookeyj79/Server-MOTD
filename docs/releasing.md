@@ -22,8 +22,8 @@ Do these in order, before the first tag.
 
 ## Cutting a release
 
-1. Set `version` in `pyproject.toml` and add a `## [x.y.z]` section to
-   `CHANGELOG.md`; merge to `master`.
+1. Set `version` in `pyproject.toml` and move the `## [Unreleased]` entries in
+   `CHANGELOG.md` into a new `## [x.y.z]` section; merge to `master`.
 2. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 3. The workflow verifies the tag matches `pyproject.toml` and the changelog,
    runs ruff, mypy and pytest, builds, publishes to PyPI, creates the GitHub
@@ -36,7 +36,7 @@ The Ansible role installs the package from a hash-pinned lockfile,
 `ansible/roles/server_motd/files/requirements.lock`. The role refuses to install
 from a lockfile without a `server-motd==` pin.
 After publishing, the `lockfile-pr` job regenerates it with
-`pip-compile --generate-hashes --strip-extras` for
+`pip-compile --generate-hashes --allow-unsafe --strip-extras` for
 `server-motd[figlet]==<version>` (the role always installs the figlet banner)
 and opens a PR against `master` in this repository. If the file does not
 exist, the job logs a notice and does nothing.
